@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block auth %}
+<div class="auth-wrap">
+  <section class="auth-art">
+    <h1>Inspect boards. Know what the model can and cannot tell you.</h1>
+    <p>Upload a PCB photo, see the preprocessing steps, the classifier's prediction with its probability, and clearly labelled limitations.</p>
+  </section>
+  <section class="auth-form">
+    <form method="post" novalidate>
+      <h2 class="h4 mb-1">Sign in</h2>
+      <p class="muted">Use your PCB Inspection account.</p>
+      {% include '_flash.html' %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="username">Username</label>
+        <input class="form-control" id="username" name="username" autocomplete="username" required autofocus></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary w-100" type="submit">Sign in</button>
+      <p class="mt-3 mb-0 small">No account? <a href="{{ url_for('register') }}">Create one</a></p>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>{% block title %}PCB Inspection{% endblock %} | PCB Inspection System</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% macro icon(name) %}
+  {% if name == 'grid' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+  {% elif name == 'upload' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+  {% elif name == 'list' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+  {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>{% endif %}
+{% endmacro %}
+{% macro chip(value, kind='') %}<span class="chip chip-{{ kind }}{{ value }}">{{ value }}</span>{% endmacro %}
+
+{% if current_user %}
+<div class="topbar-mobile"><button id="navToggle" aria-label="Toggle navigation">Menu</button><strong>PCB Inspection</strong></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><div class="sidebar-inner">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">PCB</span>
+      <span class="brand-name">PCB Inspection<small>Defect detection &amp; QA</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Main">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icon('grid') }}Dashboard</a>
+      <a href="{{ url_for('upload') }}" class="{{ 'active' if request.endpoint == 'upload' }}">{{ icon('upload') }}New inspection</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint in ('history', 'results') }}">{{ icon('list') }}History</a>
+      <a href="{{ url_for('analytics') }}" class="{{ 'active' if request.endpoint == 'analytics' }}">{{ icon('chart') }}Analytics</a>
+    </nav>
+    <div class="side-user">
+      <div>Signed in as <strong>{{ current_user['username'] }}</strong></div>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-link" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></aside>
+  <main class="main">
+    {% include '_flash.html' %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block auth %}{% endblock %}
+{% endif %}
+<div id="overlay" role="status" aria-live="polite"><div><div class="spinner-border mb-3" style="width:3rem;height:3rem"></div><div class="fs-5">Analysing board image...</div><div class="small">Preprocessing and running the classifier</div></div></div>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/inspection.js') }}"></script>
+</body>
+</html>

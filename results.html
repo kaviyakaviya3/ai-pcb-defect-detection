@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Inspection #{{ r['id'] }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="page-title">Inspection #{{ r['id'] }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-navy btn-sm" href="{{ url_for('report_pdf', inspection_id=r['id']) }}">Download PDF</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('report_csv', inspection_id=r['id']) }}">Download CSV</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('upload') }}">New inspection</a>
+  </div>
+</div>
+{% include '_demo_notice.html' %}
+<div class="verdict {{ r['result'] }} mb-3">
+  <div class="big">{{ r['result'] }}</div>
+  <div>
+    {% if r['result'] == 'PASS' %}Classifier predicts no defect.
+    {% elif r['result'] == 'FAIL' %}Classifier predicts: <strong>{{ CLASS_LABELS.get(r['predicted_label'], r['predicted_label']) }}</strong>.
+    {% else %}Model confidence is below the {{ '%.0f%%' % (config['CONFIDENCE_THRESHOLD'] * 100) }} threshold. Inspect manually.{% endif %}
+    <div class="small opacity-75">{{ r['original_name'] }} - {{ r['created_at'] }} UTC - {{ r['image_width'] }} x {{ r['image_height'] }} px</div>
+  </div>
+  <div class="ms-auto text-end"><div class="small opacity-75">Severity (rule-based)</div><div class="fw-semibold">{{ r['severity'] }}</div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <section class="layer ml h-100">
+      <div class="layer-head">Machine-learning prediction <small>scikit-learn classifier, whole image</small></div>
+      <div class="layer-body">
+        <div class="mb-2">Predicted category: <strong>{{ CLASS_LABELS.get(r['predicted_label'], r['predicted_label']) }}</strong>
+          - confidence <strong>{{ r['confidence'] | pct }}</strong></div>
+        {% for c, p in probs.items() | sort(attribute=1, reverse=true) %}
+        <div class="bar-row {{ 'top' if loop.first }}"><span>{{ CLASS_LABELS.get(c, c) }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ (p * 100) | round(1) }}%"></div></div><span class="text-end">{{ p | pct }}</span></div>
+        {% endfor %}
+        <p class="small muted mt-2 mb-0">Location: not provided. This model classifies the whole image and does not localise defects. Probabilities were calibrated on the training data only and may not hold for new boards.</p>
+        <p class="small muted mb-0">Model {{ r['model_version'] }}{% if r['model_is_demo'] %} <span class="chip chip-demo">demo / synthetic</span>{% endif %}
+          {% if model_info.metrics %}- held-out test accuracy {{ model_info.metrics.accuracy }}, macro F1 {{ model_info.metrics.f1_macro }}{% if model_info.is_demo %} (on synthetic data){% endif %}{% endif %}</p>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="layer cv mb-3">
+      <div class="layer-head">Traditional image processing <small>OpenCV, unvalidated</small></div>
+      <div class="layer-body">
+        {% if candidates %}
+        <p class="small mb-2">{{ candidates | length }} candidate region(s) with unusual local contrast, drawn in the "Candidate regions" view. These may be normal board features.</p>
+        <div class="table-responsive"><table class="table table-sm table-pcb mb-0"><thead><tr><th>#</th><th>x</th><th>y</th><th>w</th><th>h</th><th>contrast</th></tr></thead>
+          <tbody>{% for c in candidates %}<tr><td>{{ loop.index }}</td><td>{{ c.x }}</td><td>{{ c.y }}</td><td>{{ c.w }}</td><td>{{ c.h }}</td><td>{{ c.contrast }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p class="small mb-0">No candidate regions found.</p>{% endif %}
+      </div>
+    </section>
+    <section class="layer val">
+      <div class="layer-head">Validated defect detections</div>
+      <div class="layer-body small mb-0">None. No result on this page has been checked against labelled ground truth for this image.</div>
+    </section>
+  </div>
+</div>
+
+<section class="panel" id="compare" data-id="{{ r['id'] }}">
+  <div class="panel-head"><h2>Image comparison</h2>
+    <div class="d-flex gap-3 flex-wrap align-items-center small">
+      <label><input type="radio" name="cmpMode" value="side" checked> Side by side</label>
+      <label><input type="radio" name="cmpMode" value="wipe"> Slide to compare</label>
+      <input type="range" id="cmpSlider" min="0" max="100" value="50" aria-label="Comparison position" disabled>
+    </div></div>
+  {% set views = [('original','Original'),('gray','Grayscale'),('denoised','Denoised'),('enhanced','Enhanced (CLAHE + sharpen)'),('edges','Edges (Canny)'),('threshold','Threshold (Otsu)'),('difference','Enhancement difference'),('candidates','Candidate regions (OpenCV)')] %}
+  <div class="row g-2 mb-3">
+    <div class="col-sm-6"><label class="form-label small mb-1" for="cmpLeft">Left view</label>
+      <select id="cmpLeft" class="form-select form-select-sm">{% for k, t in views %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-sm-6"><label class="form-label small mb-1" for="cmpRight">Right view</label>
+      <select id="cmpRight" class="form-select form-select-sm">{% for k, t in views %}<option value="{{ k }}" {{ 'selected' if k == 'candidates' }}>{{ t }}</option>{% endfor %}</select></div>
+  </div>
+  <div id="cmpGrid" class="compare-grid">
+    <figure><img id="imgL" class="w-100 rounded border" alt="Left comparison view"><figcaption id="capL"></figcaption></figure>
+    <figure><img id="imgR" class="w-100 rounded border" alt="Right comparison view"><figcaption id="capR"></figcaption></figure>
+  </div>
+  <div id="cmpWipe" class="compare d-none">
+    <img id="wipeBase" alt="Base comparison view">
+    <div class="top" id="wipeTopWrap"><img id="wipeTop" alt="Overlay comparison view"></div>
+    <div class="handle" id="wipeHandle"></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/
+*.db
+.env
+uploads/*
+!uploads/.gitkeep
+reports/*
+!reports/.gitkeep
+dataset/train_data/
+dataset/raw/
+*.zip

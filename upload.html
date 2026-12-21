@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}New inspection{% endblock %}
+{% block content %}
+<h1 class="page-title mb-3">New inspection</h1>
+{% include '_demo_notice.html' %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel">
+    <form id="uploadForm" data-max-bytes="{{ max_mb * 1048576 }}" novalidate>
+      <label class="dropzone d-block" id="dropzone" for="image" tabindex="0">
+        <div class="fw-semibold">Drop a PCB image here or click to choose</div>
+        <div class="muted small">JPG, JPEG or PNG, up to {{ max_mb }} MB</div>
+        <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="visually-hidden">
+      </label>
+      <div id="uploadMsg" class="alert alert-danger mt-3 mb-0 d-none" role="alert"></div>
+      <button id="runBtn" class="btn btn-primary mt-3" type="submit" disabled>Run inspection</button>
+    </form>
+    <p class="small muted mt-3 mb-0">The server re-checks every file: real image format, readable data, size and dimensions. Images are re-encoded before storage.</p>
+  </div></div>
+  <div class="col-lg-6"><div class="panel d-none mb-3" id="previewWrap"><h2>Preview</h2>
+    <img id="previewImg" class="preview-img" alt="Selected PCB image preview"><div id="previewMeta" class="small muted mt-2"></div></div>
+    <div class="panel muted" id="hint"><h2>What happens next</h2>
+      <ol class="mb-0 ps-3"><li>The image is resized, converted to grayscale, denoised, enhanced, and edge/threshold maps are made (OpenCV).</li>
+      <li>OpenCV marks local anomalies as <em>unvalidated</em> candidate regions.</li>
+      <li>The scikit-learn classifier predicts one category for the whole image, with a probability.</li></ol></div></div>
+</div>
+{% endblock %}

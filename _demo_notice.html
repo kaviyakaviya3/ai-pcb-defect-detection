@@ -1,0 +1,6 @@
+{% if not model_info.available %}
+  <div class="alert alert-danger"><strong>No model loaded.</strong> {{ model_info.error }}</div>
+{% elif model_info.is_demo %}
+  <div class="notice mb-3"><strong>Demo model.</strong> The classifier was trained on <em>synthetic</em> images
+    ({{ model_info.dataset_name }}). It has not been validated on real PCBs. Do not use its output for real quality decisions.</div>
+{% endif %}

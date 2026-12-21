@@ -1,5 +1,5 @@
 # AI-Based PCB Defect Detection & Quality Inspection System
-
+ 
 A software-only Flask web application that takes a PCB image, runs an OpenCV preprocessing
 pipeline and a scikit-learn classifier, and records the inspection with reports and analytics.
 

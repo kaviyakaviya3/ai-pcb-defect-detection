@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block auth %}<div class="auth-form" style="min-height:100vh"><div class="text-center"><h1 class="display-5">{{ code }}</h1><p>{{ message }}</p><a class="btn btn-primary" href="{{ url_for('index') }}">Back to start</a></div></div>{% endblock %}
+{% block content %}<div class="panel text-center py-5"><h1 class="display-5">{{ code }}</h1><p>{{ message }}</p><a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to dashboard</a></div>{% endblock %}

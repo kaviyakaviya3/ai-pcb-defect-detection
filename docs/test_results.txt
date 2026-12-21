@@ -1,0 +1,60 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/PCB_Defect_Detection
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.13.0
+collecting ... collected 49 items
+
+tests/test_app.py::test_protected_routes_redirect_when_logged_out PASSED [  2%]
+tests/test_app.py::test_register_and_password_is_hashed PASSED           [  4%]
+tests/test_app.py::test_register_validation PASSED                       [  6%]
+tests/test_app.py::test_register_password_mismatch PASSED                [  8%]
+tests/test_app.py::test_login_logout_flow PASSED                         [ 10%]
+tests/test_app.py::test_csrf_required_on_post PASSED                     [ 12%]
+tests/test_app.py::test_login_open_redirect_blocked PASSED               [ 14%]
+tests/test_app.py::test_login_lockout PASSED                             [ 16%]
+tests/test_app.py::test_pages_render_when_logged_in PASSED               [ 18%]
+tests/test_app.py::test_security_headers PASSED                          [ 20%]
+tests/test_app.py::test_reports_download PASSED                          [ 22%]
+tests/test_app.py::test_csv_formula_injection_neutralised PASSED         [ 24%]
+tests/test_app.py::test_users_cannot_access_each_others_inspections PASSED [ 26%]
+tests/test_app.py::test_media_rejects_unknown_names PASSED               [ 28%]
+tests/test_app.py::test_sql_injection_in_search_is_harmless PASSED       [ 30%]
+tests/test_database.py::test_schema_created PASSED                       [ 32%]
+tests/test_database.py::test_user_crud_and_uniqueness PASSED             [ 34%]
+tests/test_database.py::test_inspection_ownership_and_delete PASSED      [ 36%]
+tests/test_database.py::test_list_filters_and_like_escaping PASSED       [ 38%]
+tests/test_database.py::test_stats PASSED                                [ 40%]
+tests/test_database.py::test_cascade_delete_and_result_constraint PASSED [ 42%]
+tests/test_database.py::test_empty_stats PASSED                          [ 44%]
+tests/test_prediction.py::test_pipeline_stages PASSED                    [ 46%]
+tests/test_prediction.py::test_small_image_is_not_upscaled PASSED        [ 48%]
+tests/test_prediction.py::test_decode_errors PASSED                      [ 51%]
+tests/test_prediction.py::test_candidate_regions_structure PASSED        [ 53%]
+tests/test_prediction.py::test_model_loading PASSED                      [ 55%]
+tests/test_prediction.py::test_shipped_model_loads PASSED                [ 57%]
+tests/test_prediction.py::test_missing_and_corrupt_model PASSED          [ 59%]
+tests/test_prediction.py::test_feature_vector_is_stable PASSED           [ 61%]
+tests/test_prediction.py::test_prediction_output PASSED                  [ 63%]
+tests/test_prediction.py::test_decision_rules PASSED                     [ 65%]
+tests/test_prediction.py::test_group_split_has_no_leakage PASSED         [ 67%]
+tests/test_prediction.py::test_training_writes_metrics_and_model PASSED  [ 69%]
+tests/test_prediction.py::test_folder_dataset_loader_groups PASSED       [ 71%]
+tests/test_prediction.py::test_synthetic_dataset_has_every_class PASSED  [ 73%]
+tests/test_upload.py::test_valid_png_and_jpg PASSED                      [ 75%]
+tests/test_upload.py::test_all_preprocessing_views_are_served PASSED     [ 77%]
+tests/test_upload.py::test_rejects_bad_extension PASSED                  [ 79%]
+tests/test_upload.py::test_rejects_non_image_content_with_image_extension PASSED [ 81%]
+tests/test_upload.py::test_rejects_extension_content_mismatch PASSED     [ 83%]
+tests/test_upload.py::test_rejects_corrupted_and_truncated_images PASSED [ 85%]
+tests/test_upload.py::test_rejects_tiny_image PASSED                     [ 87%]
+tests/test_upload.py::test_missing_file_and_csrf PASSED                  [ 89%]
+tests/test_upload.py::test_upload_requires_login PASSED                  [ 91%]
+tests/test_upload.py::test_oversized_upload_rejected PASSED              [ 93%]
+tests/test_upload.py::test_stored_file_is_reencoded_and_name_not_used_on_disk PASSED [ 95%]
+tests/test_upload.py::test_delete_with_csrf_removes_files_and_row PASSED [ 97%]
+tests/test_upload.py::test_history_search_and_filters PASSED             [100%]
+
+============================= 49 passed in 12.56s ==============================

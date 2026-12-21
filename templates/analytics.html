@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="page-title">Analytics</h1>
+  <div><label class="small me-2" for="days">Trend period</label>
+    <select id="days" class="form-select form-select-sm d-inline-block w-auto"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div>
+</div>
+{% include '_demo_notice.html' %}
+<div class="chart-error alert alert-danger d-none">Charts could not be loaded. Reload the page.</div>
+<div class="row g-3">
+  {% for id, title in [('chartCategory','Defect category distribution (predicted)'),('chartTrend','Inspection trend'),('chartPassFail','Passed vs failed'),('chartSeverity','Defect severity (rule-based, failed inspections)')] %}
+  <div class="col-lg-6"><div class="panel h-100"><h2>{{ title }}</h2>
+    <div class="chart-box"><canvas id="{{ id }}" role="img" aria-label="{{ title }}"></canvas></div>
+    <div id="{{ id }}Empty" class="empty d-none">No data for this chart yet.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script><script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="page-title">Inspection history</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('report_export') }}">Export all (CSV)</a>
+</div>
+<form class="panel mb-3" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label small mb-1" for="q">Search file or category</label>
+      <input class="form-control form-control-sm" id="q" name="q" value="{{ f.q }}" maxlength="100"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="result">Result</label>
+      <select class="form-select form-select-sm" id="result" name="result"><option value="">All</option>
+        {% for v in ['PASS','FAIL','REVIEW'] %}<option {{ 'selected' if f.result == v }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="label">Category</label>
+      <select class="form-select form-select-sm" id="label" name="label"><option value="">All</option>
+        {% for c in CLASSES %}<option value="{{ c }}" {{ 'selected' if f.label == c }}>{{ CLASS_LABELS[c] }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="severity">Severity</label>
+      <select class="form-select form-select-sm" id="severity" name="severity"><option value="">All</option>
+        {% for v in ['Low','Medium','High'] %}<option {{ 'selected' if f.severity == v }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-1 d-grid"><button class="btn btn-primary btn-sm" type="submit">Filter</button></div>
+  </div>
+</form>
+<div class="panel">
+  {% if rows %}
+  <div class="table-responsive"><table class="table table-pcb table-hover align-middle">
+    <thead><tr><th>#</th><th>Date (UTC)</th><th>File</th><th>Prediction</th><th>Confidence</th><th>Severity</th><th>Result</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r['id'] }}</td><td>{{ r['created_at'] }}</td><td class="text-truncate" style="max-width:180px">{{ r['original_name'] }}</td>
+        <td>{{ CLASS_LABELS.get(r['predicted_label'], r['predicted_label']) }}</td><td>{{ r['confidence'] | pct }}</td>
+        <td><span class="chip chip-sev-{{ r['severity'] }}">{{ r['severity'] }}</span></td><td><span class="chip chip-{{ r['result'] }}">{{ r['result'] }}</span></td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', inspection_id=r['id']) }}">View</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('report_pdf', inspection_id=r['id']) }}">PDF</a>
+          <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="{{ r['id'] }}" data-name="{{ r['original_name'] }}">Delete</button>
+        </td></tr>{% endfor %}</tbody></table></div>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+    <span class="small muted">{{ total }} inspection(s) - page {{ page }} of {{ pages }}</span>
+    <nav aria-label="Pages"><ul class="pagination pagination-sm mb-0">
+      <li class="page-item {{ 'disabled' if page <= 1 }}"><a class="page-link" href="{{ url_for('history', page=page-1, **f) }}">Previous</a></li>
+      <li class="page-item {{ 'disabled' if page >= pages }}"><a class="page-link" href="{{ url_for('history', page=page+1, **f) }}">Next</a></li></ul></nav>
+  </div>
+  {% else %}<div class="empty">No inspections match. {% if f.q or f.result or f.label or f.severity %}<a href="{{ url_for('history') }}">Clear filters</a>{% else %}<a href="{{ url_for('upload') }}">Run an inspection</a>{% endif %}</div>{% endif %}
+</div>
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="delTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="delTitle">Delete inspection?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body">Inspection <strong id="deleteName"></strong> and its stored images will be permanently removed. This cannot be undone.</div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <form id="deleteForm" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger" type="submit">Delete</button></form></div>
+</div></div></div>
+{% endblock %}

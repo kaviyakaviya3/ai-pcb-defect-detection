@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="page-title">Dashboard</h1>
+  <a class="btn btn-primary" href="{{ url_for('upload') }}">New inspection</a>
+</div>
+{% include '_demo_notice.html' %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-4 col-xl"><div class="stat"><div class="num">{{ stats.total }}</div><div class="lbl">Total inspections</div></div></div>
+  <div class="col-6 col-lg-4 col-xl"><div class="stat fail" title="The model predicts one category per image, so each failed inspection counts as one predicted defect."><div class="num">{{ stats.defects }}</div><div class="lbl">Predicted defects</div></div></div>
+  <div class="col-6 col-lg-4 col-xl"><div class="stat pass"><div class="num">{{ stats.passed }}</div><div class="lbl">Passed</div></div></div>
+  <div class="col-6 col-lg-4 col-xl"><div class="stat fail"><div class="num">{{ stats.failed }}</div><div class="lbl">Failed</div></div></div>
+  <div class="col-12 col-lg-4 col-xl"><div class="stat review"><div class="num">{{ stats.review }}</div><div class="lbl">Needs manual review</div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="panel h-100"><h2>Defect distribution</h2>
+    <div class="chart-box"><canvas id="chartDefects" aria-label="Defect distribution chart" role="img"></canvas></div>
+    <div id="chartDefectsEmpty" class="empty d-none">No inspections yet. <a href="{{ url_for('upload') }}">Run your first inspection</a>.</div>
+    <div class="chart-error empty d-none">Charts could not be loaded.</div></div></div>
+  <div class="col-lg-5"><div class="panel h-100"><h2>Inspection statistics</h2>
+    <dl class="row mb-0">
+      <dt class="col-7 fw-normal muted">Pass rate</dt><dd class="col-5 text-end">{{ '%.0f%%' % (stats.passed / stats.total * 100) if stats.total else '-' }}</dd>
+      <dt class="col-7 fw-normal muted">Fail rate</dt><dd class="col-5 text-end">{{ '%.0f%%' % (stats.failed / stats.total * 100) if stats.total else '-' }}</dd>
+      <dt class="col-7 fw-normal muted">Average model confidence</dt><dd class="col-5 text-end">{{ (stats.avg_confidence | pct) if stats.avg_confidence is not none else '-' }}</dd>
+      <dt class="col-7 fw-normal muted">Most frequent defect</dt>
+      <dd class="col-5 text-end">{% set d = stats.by_label.items() | rejectattr(0, 'equalto', 'no_defect') | sort(attribute=1, reverse=true) | list %}{{ CLASS_LABELS[d[0][0]] if d else '-' }}</dd>
+    </dl>
+    <p class="small muted mt-3 mb-0">Confidence is the classifier's own probability estimate. It is calibrated on the training data only and is not a measure of real-world accuracy.</p></div></div>
+</div>
+<div class="panel">
+  <div class="panel-head"><h2>Recent inspections</h2><a href="{{ url_for('history') }}">View all</a></div>
+  {% if recent %}
+  <div class="table-responsive"><table class="table table-pcb table-hover align-middle">
+    <thead><tr><th>#</th><th>Date (UTC)</th><th>File</th><th>Prediction</th><th>Confidence</th><th>Severity</th><th>Result</th></tr></thead>
+    <tbody>{% for r in recent %}
+      <tr><td><a href="{{ url_for('results', inspection_id=r['id']) }}">{{ r['id'] }}</a></td><td>{{ r['created_at'] }}</td>
+      <td class="text-truncate" style="max-width:180px">{{ r['original_name'] }}</td><td>{{ CLASS_LABELS.get(r['predicted_label'], r['predicted_label']) }}</td>
+      <td>{{ r['confidence'] | pct }}</td><td><span class="chip chip-sev-{{ r['severity'] }}">{{ r['severity'] }}</span></td>
+      <td><span class="chip chip-{{ r['result'] }}">{{ r['result'] }}</span></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty">Nothing here yet. Upload a PCB image to create the first record.</div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script><script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

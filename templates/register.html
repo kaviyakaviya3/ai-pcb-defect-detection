@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block auth %}
+<div class="auth-wrap">
+  <section class="auth-art">
+    <h1>Create an account to keep your inspection history.</h1>
+    <p>Inspections, images and reports are stored per user and are not visible to other accounts.</p>
+  </section>
+  <section class="auth-form">
+    <form method="post" novalidate>
+      <h2 class="h4 mb-1">Create account</h2>
+      <p class="muted">Password: at least 8 characters with a letter and a digit.</p>
+      {% include '_flash.html' %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="username">Username</label>
+        <input class="form-control" id="username" name="username" value="{{ form.get('username', '') }}" autocomplete="username" required></div>
+      <div class="mb-3"><label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email" value="{{ form.get('email', '') }}" autocomplete="email" required></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required></div>
+      <div class="mb-3"><label class="form-label" for="confirm">Confirm password</label>
+        <input class="form-control" id="confirm" name="confirm" type="password" autocomplete="new-password" required></div>
+      <button class="btn btn-primary w-100" type="submit">Create account</button>
+      <p class="mt-3 mb-0 small">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </form>
+  </section>
+</div>
+{% endblock %}

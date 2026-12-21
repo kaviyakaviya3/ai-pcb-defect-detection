@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: pcb-defect-detection
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m models.train_model --synthetic
+    startCommand: gunicorn wsgi:app --workers 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
